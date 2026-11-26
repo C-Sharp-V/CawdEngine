@@ -197,7 +197,7 @@ internal class VerifierTest
     [Test]
     public void TestUnsupported()
     {
-        const string Source = "namespace My; public class Account { public double Rate() { return 1.5; } }";
+        const string Source = "namespace My; public class Account { public double Rate(double x) { return x % 2; } }";
 
         VerificationResult Result = CreateVerifier().Verify(Sample.CompilationId, Sample.CreateCodeBase(Source), Sample.NoHeartbeat, CancellationToken.None);
 
