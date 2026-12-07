@@ -6,17 +6,17 @@
         <Nullable>enable</Nullable>
         <Platforms>x64</Platforms>
 
-        <AssemblyName>CSharpV.CawdEngine</AssemblyName>
+        <AssemblyName>CSharpV.Cawd.Engine</AssemblyName>
         <RootNamespace>CSharpV.Cawd.Engine</RootNamespace>
-        <Version>1.0.3</Version>
+        <Version>1.0.4</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V CAWD Engine</Title>
         <Description>The C#V Contract Analysis With Dafny Engine.</Description>
-        <Copyright>Copyright © 2026 David Le Bansais</Copyright>
-        <AssemblyVersion>1.0.3.4</AssemblyVersion>
-        <FileVersion>1.0.3.4</FileVersion>
+        <Copyright>Copyright © 2026 C-Sharp-V</Copyright>
+        <AssemblyVersion>1.0.4.5</AssemblyVersion>
+        <FileVersion>1.0.4.5</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/CawdEngine</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -73,8 +73,8 @@
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.3.0" />
-        <PackageReference Include="C-Sharp-V.CawdInterface-Debug" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-        <PackageReference Include="C-Sharp-V.CawdInterface" Version="1.0.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.CawdInterface-Debug" Version="1.1.1" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.CawdInterface" Version="1.1.1" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
         <PackageReference Include="C-Sharp-V.CawdTranslation-Debug" Version="1.5.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         <PackageReference Include="C-Sharp-V.CawdTranslation" Version="1.5.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
     </ItemGroup>
