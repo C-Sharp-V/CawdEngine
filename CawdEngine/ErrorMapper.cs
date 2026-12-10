@@ -48,9 +48,11 @@ internal sealed partial class ErrorMapper(TranslationResult translation, Immutab
                 DiagnosticList.Add(Mapped);
         }
 
-        return [.. DiagnosticList.OrderBy(diagnostic => diagnostic.Location.FilePath.Length == 0 ? 1 : 0)
-                                 .ThenBy(diagnostic => diagnostic.Location.FilePath, StringComparer.Ordinal)
-                                 .ThenBy(diagnostic => diagnostic.Location.Span.Start)];
+        return [
+            .. DiagnosticList.OrderBy(diagnostic => diagnostic.Location.FilePath.Length == 0 ? 1 : 0)
+                             .ThenBy(diagnostic => diagnostic.Location.FilePath, StringComparer.Ordinal)
+                             .ThenBy(diagnostic => diagnostic.Location.Span.Start),
+        ];
     }
 
     /// <summary>
@@ -65,11 +67,13 @@ internal sealed partial class ErrorMapper(TranslationResult translation, Immutab
             Severity = DiagnosticSeverity.Error,
             Message = MapIdentifiers(diagnostic.Message),
             Location = MapLocation(diagnostic.Location),
-            RelatedLocations = [.. diagnostic.RelatedInformation.Select(related => new RelatedLocation
-            {
-                Message = MapIdentifiers(related.Message),
-                Location = MapLocation(related.Location),
-            })],
+            RelatedLocations = [
+                .. diagnostic.RelatedInformation.Select(related => new RelatedLocation
+                {
+                    Message = MapIdentifiers(related.Message),
+                    Location = MapLocation(related.Location),
+                }),
+            ],
         };
 
     /// <summary>

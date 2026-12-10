@@ -54,12 +54,14 @@ internal static class TranslationConverter
     /// <param name="symbols">The unverified symbols.</param>
     /// <returns>The converted symbols, in the same order.</returns>
     public static ImmutableArray<UnverifiedSymbolData> ToUnverifiedSymbols(ImmutableArray<UnverifiedSymbol> symbols)
-        => [.. symbols.Select(symbol => new UnverifiedSymbolData
-        {
-            Name = symbol.Name,
-            Description = symbol.Description,
-            Location = SourceSpanConverter.FromLocation(symbol.Location),
-        })];
+        => [
+            .. symbols.Select(symbol => new UnverifiedSymbolData
+            {
+                Name = symbol.Name,
+                Description = symbol.Description,
+                Location = SourceSpanConverter.FromLocation(symbol.Location),
+            }),
+        ];
 
     /// <summary>
     /// Converts the trusted assemblies of a translation.
@@ -67,10 +69,12 @@ internal static class TranslationConverter
     /// <param name="assemblies">The trusted assemblies.</param>
     /// <returns>The converted assemblies, in the same order.</returns>
     public static ImmutableArray<TrustedAssemblyData> ToTrustedAssemblies(ImmutableArray<TrustedAssembly> assemblies)
-        => [.. assemblies.Select(assembly => new TrustedAssemblyData
-        {
-            Name = assembly.Name,
-            Version = assembly.Version,
-            ContractVersion = assembly.ContractVersion,
-        })];
+        => [
+            .. assemblies.Select(assembly => new TrustedAssemblyData
+            {
+                Name = assembly.Name,
+                Version = assembly.Version,
+                ContractVersion = assembly.ContractVersion,
+            }),
+        ];
 }

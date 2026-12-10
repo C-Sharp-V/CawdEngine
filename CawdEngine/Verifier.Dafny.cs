@@ -7,9 +7,9 @@ using System.IO;
 using System.Linq;
 using CSharpV.Cawd.Interface;
 
-/// <summary>
+/// <content>
 /// Verifies a successful translation with Dafny.
-/// </summary>
+/// </content>
 public sealed partial class Verifier
 {
     /// <summary>
