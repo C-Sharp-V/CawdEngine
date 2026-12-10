@@ -12,6 +12,10 @@ updates:
       nuget:
         patterns:
           - "*"
+    ignore:
+      # The translation library does not support Roslyn 5.12 yet: all the CAWD repositories move to a newer Roslyn together.
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /
