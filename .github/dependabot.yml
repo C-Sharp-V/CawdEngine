@@ -13,7 +13,9 @@ updates:
         patterns:
           - "*"
     ignore:
-      # The translation library does not support Roslyn 5.12 yet: all the CAWD repositories move to a newer Roslyn together.
+      # CawdTranslation reads the operation tree built by the Roslyn of the program that loads it (CawdScan, or the compiler through this library), and the
+      # shape of that tree changes between minor versions. CawdTranslation, CawdEngine and CawdScan move to a new minor version of Roslyn together, by hand,
+      # in the order of their dependencies (see C-Sharp-V/CawdCompiler#4).
       - dependency-name: Microsoft.CodeAnalysis.CSharp
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
