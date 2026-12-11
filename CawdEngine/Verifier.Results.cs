@@ -3,9 +3,9 @@ namespace CSharpV.Cawd.Engine;
 using CSharpV.Cawd.Interface;
 using CSharpV.Cawd.Translation;
 
-/// <summary>
+/// <content>
 /// Creates the results of the verifications.
-/// </summary>
+/// </content>
 public sealed partial class Verifier
 {
     private static VerificationResult CreateResult(long compilationId, VerificationStatus status, string message)

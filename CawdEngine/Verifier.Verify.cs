@@ -7,9 +7,9 @@ using CSharpV.Cawd.Interface;
 using CSharpV.Cawd.Translation;
 using Microsoft.CodeAnalysis;
 
-/// <summary>
+/// <content>
 /// Performs the steps of a verification.
-/// </summary>
+/// </content>
 public sealed partial class Verifier
 {
     /// <summary>

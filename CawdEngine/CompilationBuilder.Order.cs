@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using CSharpV.Cawd.Interface;
 
-/// <summary>
+/// <content>
 /// Orders the projects so that each project is built after the projects it references.
-/// </summary>
+/// </content>
 internal static partial class CompilationBuilder
 {
     /// <summary>

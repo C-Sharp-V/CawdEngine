@@ -8,9 +8,9 @@ using System.Threading;
 using CSharpV.Cawd.Interface;
 using Microsoft.CodeAnalysis;
 
-/// <summary>
+/// <content>
 /// Gets the C# errors of the compilations.
-/// </summary>
+/// </content>
 internal static partial class CompilationBuilder
 {
     /// <summary>

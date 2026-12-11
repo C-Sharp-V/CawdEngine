@@ -9,9 +9,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-/// <summary>
+/// <content>
 /// Creates the compilation of one project.
-/// </summary>
+/// </content>
 internal static partial class CompilationBuilder
 {
     /// <summary>
