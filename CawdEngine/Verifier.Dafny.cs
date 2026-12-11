@@ -79,6 +79,7 @@ public sealed partial class Verifier
             if (!DafnyFileWriter.TryWrite(RunDirectory, run.Translation.DafnyFiles, run.Monitor, run.CancellationToken, out string Message))
                 return CreateResult(compilationId, VerificationStatus.Failed, Message);
 
+            // Stryker disable once Statement : the cancellation is already checked after each file, and no test can cancel between the last check and this one.
             run.CancellationToken.ThrowIfCancellationRequested();
 
             return DafnyRunner.TryRun(run.DafnyPath, DafnyRunner.GetArguments(run.LibraryPath, Options), RunDirectory, run.Monitor, run.CancellationToken, out DafnyRunOutput? Output, out Message)

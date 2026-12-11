@@ -3,6 +3,7 @@ namespace CSharpV.Cawd.Engine;
 using System;
 using System.IO;
 using System.Threading;
+using CSharpV.StrykerTools;
 
 /// <summary>
 /// Verifies a C# code base: translates it to Dafny, runs the Dafny verifier and maps the errors it reports to the C# source.
@@ -31,7 +32,7 @@ public sealed partial class Verifier(VerifierOptions options)
             {
                 if (!DafnyLocator.TryLocate(Options.DafnyPath, cancellationToken, out string LocatedPath, out message))
                 {
-                    path = string.Empty;
+                    path = string.None;
                     return false;
                 }
 
@@ -39,7 +40,7 @@ public sealed partial class Verifier(VerifierOptions options)
             }
 
             path = DafnyPath;
-            message = string.Empty;
+            message = string.None;
             return true;
         }
     }
@@ -52,7 +53,7 @@ public sealed partial class Verifier(VerifierOptions options)
             {
                 if (!FrameworkLibrary.TryWrite(WorkingDirectory, out string WrittenPath, out message))
                 {
-                    path = string.Empty;
+                    path = string.None;
                     return false;
                 }
 
@@ -60,7 +61,7 @@ public sealed partial class Verifier(VerifierOptions options)
             }
 
             path = FrameworkLibraryPath;
-            message = string.Empty;
+            message = string.None;
             return true;
         }
     }

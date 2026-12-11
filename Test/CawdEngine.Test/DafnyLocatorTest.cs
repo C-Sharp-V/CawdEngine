@@ -1,6 +1,7 @@
 namespace CSharpV.Cawd.Engine.Test;
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using CSharpV.Cawd.Interface;
@@ -52,6 +53,8 @@ internal class DafnyLocatorTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(DafnyLocator.TryFind(string.Empty, PathVariable, "dafny", out string Found), Is.True);
         Assert.That(Found, Is.EqualTo(Expected));
+        Assert.That(DafnyLocator.TryFind(string.Empty, $" {Second}", "dafny", out Found), Is.True, "The spaces around a folder are ignored.");
+        Assert.That(Found, Is.EqualTo(Expected));
         Assert.That(DafnyLocator.TryFind(string.Empty, First, "dafny", out string NotFound), Is.False);
         Assert.That(NotFound, Is.Empty);
         Assert.That(DafnyLocator.TryFind(string.Empty, pathVariable: null, "dafny", out _), Is.False);
@@ -66,6 +69,7 @@ internal class DafnyLocatorTest
         Assert.That(DafnyLocator.TryParseVersion(" 4.10.1 ", out Version), Is.True);
         Assert.That(Version, Is.EqualTo(new Version(4, 10, 1)));
         Assert.That(DafnyLocator.TryParseVersion("Dafny 4.11.0", out _), Is.False);
+        Assert.That(DafnyLocator.TryParseVersion("+4.11.0", out _), Is.False);
         Assert.That(DafnyLocator.TryParseVersion(string.Empty, out _), Is.False);
     }
 
@@ -77,6 +81,28 @@ internal class DafnyLocatorTest
         Assert.That(DafnyLocator.IsCompatible(new Version(4, 11, 7)), Is.True);
         Assert.That(DafnyLocator.IsCompatible(new Version(4, 10, 0)), Is.False);
         Assert.That(DafnyLocator.IsCompatible(new Version(5, 11, 0)), Is.False);
+    }
+
+    [Test]
+    public void TestSupportedVersion()
+    {
+        string Fake = CreateFile("dafny.cmd", "@echo 4.11.0+abc");
+
+        bool IsCompatible = DafnyLocator.TryCheckVersion(Fake, DafnyLocator.VersionTimeout, CancellationToken.None, out string Message);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(IsCompatible, Is.True, Message);
+        Assert.That(Message, Is.Empty);
+    }
+
+    [Test]
+    public void TestVersionNotStarted()
+    {
+        bool IsCompatible = DafnyLocator.TryCheckVersion(Path.Combine(WorkingDirectory, "missing.exe"), DafnyLocator.VersionTimeout, CancellationToken.None, out string Message);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(IsCompatible, Is.False);
+        Assert.That(Message, Does.StartWith("Dafny could not be started: "));
     }
 
     [Test]
@@ -123,12 +149,29 @@ internal class DafnyLocatorTest
     public void TestVersionTimeout()
     {
         string Slow = CreateFile("slow.cmd", "@ping -n 30 127.0.0.1 > nul");
+        Stopwatch Watch = Stopwatch.StartNew();
 
         bool IsCompatible = DafnyLocator.TryCheckVersion(Slow, TimeSpan.FromMilliseconds(500), CancellationToken.None, out string Message);
+        TimeSpan Elapsed = Watch.Elapsed;
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(IsCompatible, Is.False);
         Assert.That(Message, Is.EqualTo("The version of Dafny could not be determined."));
+        Assert.That(Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "The method does not wait for the process to exit by itself.");
+    }
+
+    [Test]
+    public void TestVersionTimeoutKillsProcess()
+    {
+        string MarkerPath = Path.Combine(WorkingDirectory, "marker.txt");
+
+        // If it is not killed, the script creates the marker file after 2 seconds.
+        string Slow = CreateFile("slow.cmd", $"@ping -n 3 127.0.0.1 > nul\r\n@echo done> \"{MarkerPath}\"");
+
+        _ = DafnyLocator.TryCheckVersion(Slow, TimeSpan.FromMilliseconds(500), CancellationToken.None, out _);
+        Thread.Sleep(TimeSpan.FromSeconds(5));
+
+        Assert.That(MarkerPath, Does.Not.Exist, "The process and its child processes are killed.");
     }
 
     [Test]
