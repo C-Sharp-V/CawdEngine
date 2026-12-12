@@ -197,12 +197,13 @@ internal class VerifierTest
 
         VerificationResult Result = CreateVerifier().Verify(Sample.CompilationId, Sample.CreateCodeBase(Sample.VerifiedSource), Heartbeat, CancellationToken.None);
         string[] RunDirectoryList = Directory.GetDirectories(WorkingDirectory);
-        LockedFile?.Dispose();
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(LockedFile, Is.Not.Null, "The heartbeat is called while Dafny runs.");
         Assert.That(Result.Status, Is.EqualTo(VerificationStatus.Verified), "A failure to delete the run directory is ignored.");
         Assert.That(RunDirectoryList, Has.Length.EqualTo(1), "The run directory is left behind.");
+
+        LockedFile?.Dispose();
     }
 
     [Test]
