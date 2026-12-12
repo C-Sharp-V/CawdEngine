@@ -4,6 +4,7 @@ using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Threading;
+using CSharpV.StrykerTools;
 
 /// <summary>
 /// Locates Dafny and checks its version.
@@ -61,7 +62,7 @@ internal static class DafnyLocator
             return File.Exists(dafnyPath);
         }
 
-        string[] DirectoryList = (pathVariable ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        string[] DirectoryList = (pathVariable ?? string.None).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         foreach (string Folder in DirectoryList)
         {

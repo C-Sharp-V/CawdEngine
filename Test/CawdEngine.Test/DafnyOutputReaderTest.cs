@@ -56,6 +56,45 @@ internal class DafnyOutputReaderTest
     }
 
     [Test]
+    public void TestBooleanArgument()
+    {
+        JsonObject Root = new()
+        {
+            ["type"] = "diagnostic",
+            ["value"] = new JsonObject { ["defaultFormatMessage"] = "value {0}", ["arguments"] = new JsonArray(JsonValue.Create(true)) },
+        };
+
+        _ = DafnyOutputReader.TryReadDiagnostic(Root.ToJsonString(), out DafnyDiagnostic? Diagnostic);
+
+        Assert.That(Diagnostic?.Message, Is.EqualTo("value true"), "An argument that is not a string is written as in the JSON text.");
+    }
+
+    [Test]
+    public void TestWrongKinds()
+    {
+        const string FileName = "a.dfy";
+        const string Message = "value {0}";
+
+        JsonObject Root = new()
+        {
+            ["type"] = "diagnostic",
+            ["value"] = new JsonObject
+            {
+                ["severity"] = "1",
+                ["source"] = 1,
+                ["defaultFormatMessage"] = Message,
+                ["arguments"] = 1,
+                ["location"] = new JsonObject { ["filename"] = FileName, ["range"] = new JsonObject { ["start"] = 1, ["end"] = 1 } },
+                ["relatedInformation"] = 1,
+            },
+        };
+
+        _ = DafnyOutputReader.TryReadDiagnostic(Root.ToJsonString(), out DafnyDiagnostic? Diagnostic);
+
+        Assert.That(Diagnostic, Is.EqualTo(new DafnyDiagnostic(0, string.Empty, Message, new DafnyLocation(FileName, 0, 0, 0, 0), [])), "A property of the wrong kind is ignored.");
+    }
+
+    [Test]
     public void TestNullFileName()
     {
         string Line = DafnyJson.Diagnostic(1, "file x.dfy not found", DafnyJson.Location(null, -1, -2, -1, -2));
@@ -87,6 +126,7 @@ internal class DafnyOutputReaderTest
 
         string Array = new JsonArray(JsonValue.Create(1)).ToJsonString();
         string NoValue = new JsonObject { ["type"] = "diagnostic" }.ToJsonString();
+        string OtherType = new JsonObject { ["type"] = "other", ["value"] = new JsonObject() }.ToJsonString();
         const string Invalid = $"{{{NotJson}";
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -94,6 +134,7 @@ internal class DafnyOutputReaderTest
         Assert.That(DafnyOutputReader.TryReadDiagnostic(NotJson, out _), Is.False);
         Assert.That(DafnyOutputReader.TryReadDiagnostic(Array, out _), Is.False);
         Assert.That(DafnyOutputReader.TryReadDiagnostic(NoValue, out _), Is.False);
+        Assert.That(DafnyOutputReader.TryReadDiagnostic(OtherType, out _), Is.False);
         Assert.That(DafnyOutputReader.TryReadDiagnostic(Invalid, out _), Is.False);
         Assert.That(DafnyOutputReader.IsJsonObject(DafnyJson.Status("x")), Is.True);
         Assert.That(DafnyOutputReader.IsJsonObject(NotJson), Is.False);

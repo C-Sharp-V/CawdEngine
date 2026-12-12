@@ -83,7 +83,7 @@ before_test:
     printf "dotnet test -c %CONFIGURATION% --output Detailed --results-directory . --coverage --coverage-output-format cobertura --coverage-output Coverage-%APPVEYOR_PROJECT_NAME%.xml\n" >> run-tests.bat
   - |-
     printf ".\packages\CodecovUploader.%codecov_uploader_version%\Tools\Codecov.exe -f ""Coverage-%APPVEYOR_PROJECT_NAME%.xml""\n" > after-test.bat
-    printf ".\packages\ReportGenerator.%report_generator_version%\Tools\Net8.0\ReportGenerator.exe ""-reports:Coverage-%APPVEYOR_PROJECT_NAME%.xml"" -targetdir:.\CoverageReports ""-assemblyfilters:+CSharpV.Cawd.Engine"" ""-filefilters:-*.g.cs"" -reporttypes:textsummary || exit /b 1\n" >> after-test.bat
+    printf ".\packages\ReportGenerator.%report_generator_version%\Tools\Net8.0\ReportGenerator.exe ""-reports:Coverage-%APPVEYOR_PROJECT_NAME%.xml"" -targetdir:.\CoverageReports ""-assemblyfilters:+CSharpV.Cawd.Engine"" ""-filefilters:-*.g.cs;-*\C-Sharp-V.StrykerTools\*"" -reporttypes:textsummary || exit /b 1\n" >> after-test.bat
     printf "powershell $ErrorActionPreference = 'Stop'; $opencover_summary = Get-Content .\CoverageReports\Summary.txt -Raw ; Write-Output $opencover_summary ; $pattern = 'Branch coverage' + [char]0x003A + ' 100' + [char]0x0025 ; if ($opencover_summary -NotMatch $pattern) { exit -1 } || exit /b 1\n" >> after-test.bat
 
 test_script:

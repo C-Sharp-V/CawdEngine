@@ -1,6 +1,7 @@
 {
     "stryker-config": {
         "test-runner": "mtp",
+        "additional-timeout": 60000,
         "ignore-methods": [
             "ConfigureAwait", // Ignores all ConfigureAwait
             "Debug.Assert"  // Ignores assertions

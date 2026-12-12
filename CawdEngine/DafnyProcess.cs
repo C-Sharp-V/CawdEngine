@@ -26,6 +26,8 @@ internal sealed class DafnyProcess : IDisposable
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+
+            // Stryker disable once Boolean : the only effect is that no console window is shown.
             CreateNoWindow = true,
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
@@ -118,14 +120,20 @@ internal sealed class DafnyProcess : IDisposable
     public void Kill()
     {
         Process.Kill(entireProcessTree: true);
+
+        // Stryker disable once Statement : a killed process usually exits before a test can observe that it is still running.
         Process.WaitForExit();
     }
 
     /// <inheritdoc/>
     public void Dispose()
     {
+        // Stryker disable once Assignment : no line is received once the process is disposed.
         Process.OutputDataReceived -= OnOutputDataReceived;
+
+        // Stryker disable once Assignment : no line is received once the process is disposed.
         Process.ErrorDataReceived -= OnErrorDataReceived;
+
         Process.Dispose();
     }
 

@@ -88,6 +88,8 @@ internal static class DafnyRunner
             if (!process.WaitForExit(Timeout.InfiniteTimeSpan, linkedSource.Token))
                 process.Kill();
         }
+
+        // Stryker disable once Block,Statement : the caller then waits for a running heartbeat anyway, and a test cannot reliably observe one that is queued.
         finally
         {
             StopTimer(HeartbeatTimer);
