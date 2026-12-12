@@ -43,6 +43,8 @@ internal class VerifierOptionsTest
         VerifierOptions Options = new() { Cores = 0, VerificationTimeLimit = 0 };
 
         using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Options.DafnyPath, Is.Empty);
+        Assert.That(Options.WorkingDirectory, Is.Empty);
         Assert.That(Options.Cores, Is.Zero);
         Assert.That(Options.VerificationTimeLimit, Is.Zero);
     }

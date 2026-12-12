@@ -35,7 +35,7 @@ if exist %RESULTFILEPATH% del %RESULTFILEPATH%
 dotnet test --output Detailed --coverage --coverage-output-format cobertura --coverage-output %RESULTFILEPATH%
 if errorlevel 1 goto error_tests_failed
 
-%REPORTGENERATOR_EXE% -reports:%RESULTFILEPATH% -targetdir:.\CoverageReports -reporttypes:Html;TextSummary "-assemblyfilters:+CSharpV.Cawd.Engine;+%TESTPROJECTNAME%" "-filefilters:-*.g.cs"
+%REPORTGENERATOR_EXE% -reports:%RESULTFILEPATH% -targetdir:.\CoverageReports -reporttypes:Html;TextSummary "-assemblyfilters:+CSharpV.Cawd.Engine;+%TESTPROJECTNAME%" "-filefilters:-*.g.cs;-*\C-Sharp-V.StrykerTools\*"
 
 dotnet stryker --test-project ".\Test\%TESTPROJECTNAME%\%TESTPROJECTNAME%.csproj" --config-file ".\Test\%TESTPROJECTNAME%\stryker-config.json" --configuration:%CONFIGURATION% --reporter progress --reporter html --reporter json --output ".\Test\%TESTPROJECTNAME%"
 if exist .\Test\%TESTPROJECTNAME%\.gitignore del .\Test\%TESTPROJECTNAME%\.gitignore

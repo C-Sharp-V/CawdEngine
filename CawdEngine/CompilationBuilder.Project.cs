@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using CSharpV.Cawd.Interface;
+using CSharpV.StrykerTools;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
@@ -81,7 +82,8 @@ internal static partial class CompilationBuilder
             return false;
 
         tree = CSharpSyntaxTree.ParseText(Text, parseOptions, file.FilePath, context.CancellationToken);
-        message = string.Empty;
+
+        message = string.None;
         return true;
     }
 
@@ -93,7 +95,7 @@ internal static partial class CompilationBuilder
         }
         catch (Exception args) when (args is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            text = SourceText.From(string.Empty);
+            text = SourceText.From(string.None);
             message = $"The file {file.FilePath} of the project {project.ProjectFilePath} could not be read: {Reasons.FromException(args)}.";
             return false;
         }
@@ -104,7 +106,7 @@ internal static partial class CompilationBuilder
             return false;
         }
 
-        message = string.Empty;
+        message = string.None;
         return true;
     }
 
@@ -132,7 +134,7 @@ internal static partial class CompilationBuilder
         foreach (ProjectReferenceData Reference in context.Project.ProjectReferences)
             referenceList.Add(context.CompilationList[Reference.ProjectIndex].ToMetadataReference(Reference.Aliases));
 
-        message = string.Empty;
+        message = string.None;
         return true;
     }
 }

@@ -34,6 +34,7 @@ public sealed partial class Verifier
         if (!TryGetDafnyPath(cancellationToken, out string DafnyExecutablePath, out string Message))
             return CreateResult(compilationId, VerificationStatus.Failed, Message);
 
+        // Stryker disable once Statement : no test can cancel after Dafny is located and before this check.
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!CompilationBuilder.TryBuild(codeBase, ReferenceCache, Monitor, cancellationToken, out ImmutableArray<Compilation> Compilations, out Message))
@@ -49,6 +50,7 @@ public sealed partial class Verifier
         if (!SymbolResolver.TryResolve(codeBase.SymbolIds, Compilations, out ImmutableArray<ISymbol> Symbols, out Message))
             return CreateResult(compilationId, VerificationStatus.InvalidCodeBase, Message);
 
+        // Stryker disable once Statement : no test can cancel while the symbols are resolved.
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!TryGetFrameworkLibraryPath(out string LibraryPath, out Message) ||

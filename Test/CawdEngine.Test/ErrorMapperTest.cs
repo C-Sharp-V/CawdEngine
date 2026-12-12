@@ -113,6 +113,7 @@ internal class ErrorMapperTest
         Assert.That(ErrorMapper.IsLimitExceeded("Verification out of resource (L)"), Is.True);
         Assert.That(ErrorMapper.IsLimitExceeded("assertion might not hold"), Is.False);
         Assert.That(ErrorMapper.IsLimitExceeded("Verification of 'L' failed"), Is.False);
+        Assert.That(ErrorMapper.IsLimitExceeded("The solver timed out after 1 seconds"), Is.False);
     }
 
     [Test]

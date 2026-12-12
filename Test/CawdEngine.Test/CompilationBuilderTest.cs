@@ -74,11 +74,12 @@ internal class CompilationBuilderTest
             CreateProject(2, []),
         ];
 
-        bool IsOrdered = CompilationBuilder.TryGetBuildOrder(Projects, out ImmutableArray<int> BuildOrder, out _);
+        bool IsOrdered = CompilationBuilder.TryGetBuildOrder(Projects, out ImmutableArray<int> BuildOrder, out string Message);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(IsOrdered, Is.True);
         Assert.That(BuildOrder, Is.EqualTo([2, 1, 0]));
+        Assert.That(Message, Is.Empty);
     }
 
     [Test]
@@ -119,6 +120,7 @@ internal class CompilationBuilderTest
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(GetOrderMessage([CreateProject(0, [5])]), Is.EqualTo($"The project {Path0} references the project at index 5, which doesn't exist."));
+        Assert.That(GetOrderMessage([CreateProject(0, [1])]), Is.EqualTo($"The project {Path0} references the project at index 1, which doesn't exist."));
         Assert.That(GetOrderMessage([CreateProject(0, [-1])]), Is.EqualTo($"The project {Path0} references the project at index -1, which doesn't exist."));
         Assert.That(GetOrderMessage([CreateProject(0, [0])]), Is.EqualTo($"The project {Path0} references itself."));
         Assert.That(GetOrderMessage([CreateProject(0, [1]), CreateProject(1, [0])]), Is.EqualTo($"The project references form a cycle that includes the project {Path0}."));

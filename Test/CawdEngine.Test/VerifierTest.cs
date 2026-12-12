@@ -1,10 +1,12 @@
 namespace CSharpV.Cawd.Engine.Test;
 
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using CSharpV.Cawd.Interface;
+using CSharpV.Cawd.Translation;
 using Microsoft.CodeAnalysis;
 using NUnit.Framework;
 
@@ -114,6 +116,35 @@ internal class VerifierTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(IsTranslated, Is.False);
         Assert.That(Message, Does.StartWith("The translation failed: "));
+    }
+
+    [Test]
+    public void TestTranslation()
+    {
+        bool IsTranslated = Translate(new HeartbeatMonitor(Sample.NoHeartbeat), CancellationToken.None, out TranslationResult Translation, out string Message);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(IsTranslated, Is.True, Message);
+        Assert.That(Message, Is.Empty);
+        Assert.That(Translation.DafnyFiles, Is.Not.Empty);
+    }
+
+    [Test]
+    public void TestTranslationHeartbeatFailure()
+    {
+        InvalidOperationException Expected = new("Stop.");
+        HeartbeatMonitor Monitor = new(() => throw Expected);
+
+        Assert.That(() => Translate(Monitor, CancellationToken.None, out _, out _), Throws.Exception.SameAs(Expected));
+    }
+
+    [Test]
+    public void TestTranslationCancelled()
+    {
+        using CancellationTokenSource Source = new();
+        Source.Cancel();
+
+        Assert.That(() => Translate(new HeartbeatMonitor(Sample.NoHeartbeat), Source.Token, out _, out _), Throws.InstanceOf<OperationCanceledException>());
     }
 
     [Test]
@@ -260,6 +291,32 @@ internal class VerifierTest
     }
 
     [Test]
+    public void TestCancelledBeforeDafnyIsLocated()
+    {
+        using CancellationTokenSource Source = new();
+        Source.Cancel();
+        Verifier Verifier = new(new VerifierOptions { DafnyPath = Path.Combine(WorkingDirectory, "missing.exe"), WorkingDirectory = WorkingDirectory });
+
+        Assert.That(() => Verifier.Verify(Sample.CompilationId, Sample.CreateCodeBase(Sample.VerifiedSource), Sample.NoHeartbeat, Source.Token), Throws.InstanceOf<OperationCanceledException>());
+    }
+
+    [Test]
+    public void TestCancelledBeforeSymbolsAreResolved()
+    {
+        const int ParseAndDiagnosticCount = 2;
+        int HeartbeatCount = 0;
+        using CancellationTokenSource Source = new();
+
+        void Heartbeat()
+        {
+            if (++HeartbeatCount == ParseAndDiagnosticCount)
+                Source.Cancel();
+        }
+
+        Assert.That(() => CreateVerifier().Verify(Sample.CompilationId, Sample.CreateCodeBase(Sample.VerifiedSource, "T:My.Missing"), Heartbeat, Source.Token), Throws.InstanceOf<OperationCanceledException>());
+    }
+
+    [Test]
     public void TestHeartbeatExceptionIsThrownUnchanged()
     {
         InvalidOperationException Expected = new("Stop.");
@@ -332,6 +389,20 @@ internal class VerifierTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(ResultList.Select(p => p.Status), Is.EqualTo([VerificationStatus.Verified, VerificationStatus.VerificationErrors, VerificationStatus.Verified]));
         Assert.That(Directory.GetFiles(WorkingDirectory, "CawdFramework-*.doo"), Has.Length.EqualTo(1));
+    }
+
+    private static bool Translate(HeartbeatMonitor monitor, CancellationToken cancellationToken, out TranslationResult translation, out string message)
+    {
+        bool IsBuilt = CompilationBuilder.TryBuild(Sample.CreateCodeBase(Sample.VerifiedSource),
+                                                   new MetadataReferenceCache(),
+                                                   new HeartbeatMonitor(Sample.NoHeartbeat),
+                                                   CancellationToken.None,
+                                                   out ImmutableArray<Compilation> Compilations,
+                                                   out string BuildMessage);
+
+        Assert.That(IsBuilt, Is.True, BuildMessage);
+
+        return Verifier.TryTranslate(Compilations, SymbolResolver.GetAllSourceTypes(Compilations), monitor, cancellationToken, out translation, out message);
     }
 
     private VerificationResult VerifyWithLockedDafny(string dafnyPath)

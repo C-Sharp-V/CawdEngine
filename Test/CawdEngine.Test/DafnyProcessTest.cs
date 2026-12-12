@@ -1,6 +1,7 @@
 namespace CSharpV.Cawd.Engine.Test;
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using NUnit.Framework;
@@ -47,6 +48,19 @@ internal class DafnyProcessTest
     }
 
     [Test]
+    public void TestDispose()
+    {
+        using DafnyProcess Process = new("cmd.exe", ["/c", "exit /b 0"], WorkingDirectory);
+
+        _ = Process.TryStart(out _);
+        _ = Process.WaitForExit(Timeout.InfiniteTimeSpan, CancellationToken.None);
+        Action Dispose = Process.Dispose;
+        Dispose();
+
+        Assert.That(() => Process.ExitCode, Throws.InvalidOperationException, "The process is released.");
+    }
+
+    [Test]
     public void TestNotStarted()
     {
         using DafnyProcess Process = new(Path.Combine(WorkingDirectory, "missing.exe"), [], WorkingDirectory);
@@ -69,5 +83,49 @@ internal class DafnyProcessTest
         Assert.That(Output, Is.Null);
         Assert.That(Message, Does.StartWith("Dafny could not be started: "));
         Assert.That(Message, Does.EndWith("."));
+    }
+
+    [Test]
+    public void TestRun()
+    {
+        bool IsRun = DafnyRunner.TryRun("cmd.exe", ["/c", "echo out& exit /b 3"], WorkingDirectory, new HeartbeatMonitor(Sample.NoHeartbeat), CancellationToken.None, out DafnyRunOutput? Output, out string Message);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(IsRun, Is.True, Message);
+        Assert.That(Message, Is.Empty);
+        Assert.That(Output?.ExitCode, Is.EqualTo(3));
+        Assert.That(Output?.OutputLines, Is.EqualTo(["out"]));
+    }
+
+    [Test]
+    public void TestRunWaitsForHeartbeat()
+    {
+        int StartedCount = 0;
+        int FinishedCount = 0;
+
+        // The process runs for 2 seconds. The first heartbeat starts after 1 second and is still running when the process exits.
+        void Heartbeat()
+        {
+            if (++StartedCount == 1)
+                Thread.Sleep(TimeSpan.FromSeconds(3));
+
+            FinishedCount++;
+        }
+
+        _ = DafnyRunner.TryRun("cmd.exe", ["/c", "ping -n 3 127.0.0.1 > nul"], WorkingDirectory, new HeartbeatMonitor(Heartbeat), CancellationToken.None, out _, out _);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(StartedCount, Is.GreaterThan(0));
+        Assert.That(FinishedCount, Is.EqualTo(StartedCount), "No heartbeat is running after the method returns.");
+    }
+
+    [Test]
+    public void TestHeartbeatFailureKillsProcess()
+    {
+        InvalidOperationException Expected = new("Stop.");
+        Stopwatch Watch = Stopwatch.StartNew();
+
+        Assert.That(() => DafnyRunner.TryRun("cmd.exe", ["/c", "ping -n 30 127.0.0.1 > nul"], WorkingDirectory, new HeartbeatMonitor(() => throw Expected), CancellationToken.None, out _, out _), Throws.Exception.SameAs(Expected));
+        Assert.That(Watch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(15)), "The process is killed.");
     }
 }
