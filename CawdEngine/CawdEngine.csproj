@@ -8,15 +8,15 @@
 
         <AssemblyName>CSharpV.Cawd.Engine</AssemblyName>
         <RootNamespace>CSharpV.Cawd.Engine</RootNamespace>
-        <Version>1.0.7</Version>
+        <Version>1.0.8</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V CAWD Engine</Title>
         <Description>The C#V Contract Analysis With Dafny Engine.</Description>
         <Copyright>Copyright © 2026 C-Sharp-V</Copyright>
-        <AssemblyVersion>1.0.7.8</AssemblyVersion>
-        <FileVersion>1.0.7.8</FileVersion>
+        <AssemblyVersion>1.0.8.9</AssemblyVersion>
+        <FileVersion>1.0.8.9</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/CawdEngine</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -75,8 +75,8 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
         <PackageReference Include="C-Sharp-V.CawdInterface-Debug" Version="1.1.1" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         <PackageReference Include="C-Sharp-V.CawdInterface" Version="1.1.1" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
-        <PackageReference Include="C-Sharp-V.CawdTranslation-Debug" Version="1.7.0" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-        <PackageReference Include="C-Sharp-V.CawdTranslation" Version="1.7.0" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.CawdTranslation-Debug" Version="1.7.1" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+        <PackageReference Include="C-Sharp-V.CawdTranslation" Version="1.7.1" Condition="'$(Configuration)|$(Platform)'!='Debug|x64'" />
         <PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.1" PrivateAssets="All" />
     </ItemGroup>
 
