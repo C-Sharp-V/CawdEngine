@@ -119,6 +119,29 @@ internal class SymbolResolverTest
         Assert.That(Symbols.Select(p => p.Name), Is.EqualTo(["Program"]), "The class of top-level statements is listed when it is also declared explicitly.");
     }
 
+    [Test]
+    public void TestExtensionBlocks()
+    {
+        const string Source = """
+            public static class Extensions
+            {
+                extension(int value) { public int Same() => value; }
+                extension<T>(T item) { public T Self() => item; }
+                public class Inner { }
+            }
+            """;
+
+        CSharpCompilation Compilation = CSharpCompilation.Create(Sample.AssemblyName, [CSharpSyntaxTree.ParseText(Source)], [MetadataReference.CreateFromFile(Sample.CoreLibraryPath)], new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        INamedTypeSymbol? Extensions = Compilation.GetTypeByMetadataName("Extensions");
+
+        ImmutableArray<ISymbol> Symbols = SymbolResolver.GetAllSourceTypes([Compilation]);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Compilation.GetDiagnostics(), Is.Empty);
+        Assert.That(Extensions?.GetTypeMembers().Count(type => type.IsExtension), Is.EqualTo(2));
+        Assert.That(Symbols.Select(p => p.Name), Is.EqualTo(["Extensions", "Inner"]), "The extension blocks are not listed.");
+    }
+
     private static ImmutableArray<Compilation> CreateCompilations()
     {
         MetadataReference CoreLibrary = MetadataReference.CreateFromFile(Sample.CoreLibraryPath);

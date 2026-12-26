@@ -66,6 +66,42 @@ internal class VerifierTest
     }
 
     [Test]
+    public void TestExtensionBlocks()
+    {
+        const string FailingPostcondition = "result &gt; value";
+        const string Source = $$"""
+            namespace My;
+
+            public static class Extensions
+            {
+                extension(int value)
+                {
+                    /// <postcondition condition="result == value"/>
+                    /// <nothrow/>
+                    public int Same() { return value; }
+
+                    /// <postcondition condition="{{FailingPostcondition}}"/>
+                    /// <nothrow/>
+                    public int Greater() { return value; }
+                }
+
+                extension<T>(T item)
+                {
+                    /// <nothrow/>
+                    public T Self() { return item; }
+                }
+            }
+            """;
+
+        VerificationResult Result = CreateVerifier().Verify(Sample.CompilationId, Sample.CreateCodeBase(Source), Sample.NoHeartbeat, CancellationToken.None);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Result.Status, Is.EqualTo(VerificationStatus.VerificationErrors), Result.Message);
+        Assert.That(Result.Diagnostics.Select(p => p.Id), Is.EqualTo(["CAWD9001"]), "The members of the extension blocks are verified.");
+        Assert.That(Result.Diagnostics.SelectMany(p => p.RelatedLocations).Select(p => p.Location.LineSpan.Start.Line), Is.EqualTo([10]));
+    }
+
+    [Test]
     public void TestCompilationError()
     {
         const string Source = "namespace My; public class Account { public void M() { x = 1; } }";
