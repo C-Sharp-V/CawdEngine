@@ -145,7 +145,7 @@ Note: loading the metadata references is a large part of the time of this step, 
 
 The symbols to translate are obtained from `CodeBase.SymbolIds`:
 + If it is not empty, each ID is resolved with `DocumentationCommentId.GetFirstSymbolForDeclarationId`, in each compilation in the order of `CodeBase.Projects`, and the first symbol found that is a type declared in the source of that compilation is kept. The step fails if an ID is not resolved, with the `InvalidCodeBase` status and the message `The symbol <<id>> was not found.`
-+ If it is empty, the symbols are all the named types declared in the source of the compilations, including nested types at any depth, since the translation of a type doesn't translate the types nested in it, but excluding the types that are implicitly declared, such as the class of top-level statements. They are listed in the order of the compilations, and each type is listed once, even if it has several partial declarations.
++ If it is empty, the symbols are all the named types declared in the source of the compilations, including nested types at any depth, since the translation of a type doesn't translate the types nested in it, but excluding the types that are implicitly declared, such as the class of top-level statements, and the extension blocks, which Roslyn sees as types nested in a static class, but whose members are translated with this class. They are listed in the order of the compilations, and each type is listed once, even if it has several partial declarations.
 
 The translation library itself skips the embedded and generated types, and translates the dependencies of the listed types.
 

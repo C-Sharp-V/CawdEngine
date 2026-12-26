@@ -49,7 +49,7 @@ internal static class SymbolResolver
     }
 
     /// <summary>
-    /// Gets all the named types declared in the source of the compilations, including nested types, excluding implicitly declared types.
+    /// Gets all the named types declared in the source of the compilations, including nested types, excluding implicitly declared types and extension blocks.
     /// </summary>
     /// <param name="compilations">The compilations.</param>
     /// <returns>The types, in the order of the compilations.</returns>
@@ -97,6 +97,10 @@ internal static class SymbolResolver
 
     private static void AddType(INamedTypeSymbol type, List<ISymbol> symbolList)
     {
+        // Roslyn sees an extension block as a nested type, but its members are translated with the static class that contains it.
+        if (type.IsExtension)
+            return;
+
         if (!IsImplicitlyDeclared(type))
             symbolList.Add(type);
 
