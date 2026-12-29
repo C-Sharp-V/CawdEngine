@@ -137,17 +137,10 @@ internal static partial class DafnyOutputReader
 
     private static void GetPosition(JsonElement range, string name, out int line, out int character)
     {
-        // Stryker disable once Block : removing the else block changes nothing, since Stryker sets the out parameters to their default value, 0.
-        if (range.TryGetProperty(name, out JsonElement Position) && Position.ValueKind == JsonValueKind.Object)
-        {
-            line = GetInt(Position, "line");
-            character = GetInt(Position, "character");
-        }
-        else
-        {
-            line = 0;
-            character = 0;
-        }
+        bool HasPosition = range.TryGetProperty(name, out JsonElement Position) && Position.ValueKind == JsonValueKind.Object;
+
+        line = HasPosition ? GetInt(Position, "line") : 0;
+        character = HasPosition ? GetInt(Position, "character") : 0;
     }
 
     private static ImmutableArray<DafnyRelatedInformation> GetRelatedInformation(JsonElement element)

@@ -81,32 +81,15 @@ internal static class DafnyRunner
 
     private static void WaitWithHeartbeat(DafnyProcess process, HeartbeatMonitor monitor, CancellationTokenSource linkedSource)
     {
-        using Timer HeartbeatTimer = new(_ => OnHeartbeatTimer(monitor, linkedSource), state: null, HeartbeatInterval, HeartbeatInterval);
+        using HeartbeatTimer Timer = new(() => OnHeartbeatTimer(monitor, linkedSource), HeartbeatInterval);
 
-        try
-        {
-            if (!process.WaitForExit(Timeout.InfiniteTimeSpan, linkedSource.Token))
-                process.Kill();
-        }
-
-        // Stryker disable once Block,Statement : the caller then waits for a running heartbeat anyway, and a test cannot reliably observe one that is queued.
-        finally
-        {
-            StopTimer(HeartbeatTimer);
-        }
+        if (!process.WaitForExit(Timeout.InfiniteTimeSpan, linkedSource.Token))
+            process.Kill();
     }
 
     private static void OnHeartbeatTimer(HeartbeatMonitor monitor, CancellationTokenSource linkedSource)
     {
         if (!monitor.TryBeat())
             linkedSource.Cancel();
-    }
-
-    private static void StopTimer(Timer timer)
-    {
-        using ManualResetEvent Stopped = new(initialState: false);
-
-        if (timer.Dispose(Stopped))
-            _ = Stopped.WaitOne();
     }
 }

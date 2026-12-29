@@ -79,10 +79,9 @@ internal static class SymbolResolver
         return false;
     }
 
-    // Stryker disable once Linq : the locations of a type are either all in source or all in metadata.
     private static bool IsDeclaredInSource(INamedTypeSymbol type, Compilation compilation)
         => SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, compilation.Assembly) &&
-           type.Locations.Any(location => location.IsInSource);
+           !type.DeclaringSyntaxReferences.IsEmpty;
 
     private static void AddNamespaceTypes(INamespaceSymbol namespaceSymbol, List<ISymbol> symbolList)
     {
