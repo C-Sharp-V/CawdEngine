@@ -127,15 +127,7 @@ internal sealed class DafnyProcess : IDisposable
 
     /// <inheritdoc/>
     public void Dispose()
-    {
-        // Stryker disable once Assignment : no line is received once the process is disposed.
-        Process.OutputDataReceived -= OnOutputDataReceived;
-
-        // Stryker disable once Assignment : no line is received once the process is disposed.
-        Process.ErrorDataReceived -= OnErrorDataReceived;
-
-        Process.Dispose();
-    }
+        => Process.Dispose();
 
     private void OnOutputDataReceived(object sender, DataReceivedEventArgs args)
     {
