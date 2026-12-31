@@ -32,7 +32,7 @@ public sealed partial class Verifier(VerifierOptions options)
             {
                 if (!DafnyLocator.TryLocate(Options.DafnyPath, cancellationToken, out string LocatedPath, out message))
                 {
-                    path = string.None;
+                    path = Always.EmptyString;
                     return false;
                 }
 
@@ -40,7 +40,7 @@ public sealed partial class Verifier(VerifierOptions options)
             }
 
             path = DafnyPath;
-            message = string.None;
+            message = Always.EmptyString;
             return true;
         }
     }
@@ -53,7 +53,7 @@ public sealed partial class Verifier(VerifierOptions options)
             {
                 if (!FrameworkLibrary.TryWrite(WorkingDirectory, out string WrittenPath, out message))
                 {
-                    path = string.None;
+                    path = Always.EmptyString;
                     return false;
                 }
 
@@ -61,7 +61,7 @@ public sealed partial class Verifier(VerifierOptions options)
             }
 
             path = FrameworkLibraryPath;
-            message = string.None;
+            message = Always.EmptyString;
             return true;
         }
     }

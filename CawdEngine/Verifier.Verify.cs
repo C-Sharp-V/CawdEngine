@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using System.Threading;
 using CSharpV.Cawd.Interface;
 using CSharpV.Cawd.Translation;
+using CSharpV.StrykerTools;
 using Microsoft.CodeAnalysis;
 
 /// <content>
@@ -34,8 +35,7 @@ public sealed partial class Verifier
         if (!TryGetDafnyPath(cancellationToken, out string DafnyExecutablePath, out string Message))
             return CreateResult(compilationId, VerificationStatus.Failed, Message);
 
-        // Stryker disable once Statement : no test can cancel after Dafny is located and before this check.
-        cancellationToken.ThrowIfCancellationRequested();
+        _ = Always.Do(cancellationToken.ThrowIfCancellationRequested);
 
         if (!CompilationBuilder.TryBuild(codeBase, ReferenceCache, Monitor, cancellationToken, out ImmutableArray<Compilation> Compilations, out Message))
             return CreateResult(compilationId, VerificationStatus.InvalidCodeBase, Message);
@@ -50,8 +50,7 @@ public sealed partial class Verifier
         if (!SymbolResolver.TryResolve(codeBase.SymbolIds, Compilations, out ImmutableArray<ISymbol> Symbols, out Message))
             return CreateResult(compilationId, VerificationStatus.InvalidCodeBase, Message);
 
-        // Stryker disable once Statement : no test can cancel while the symbols are resolved.
-        cancellationToken.ThrowIfCancellationRequested();
+        _ = Always.Do(cancellationToken.ThrowIfCancellationRequested);
 
         if (!TryGetFrameworkLibraryPath(out string LibraryPath, out Message) ||
             !TryTranslate(Compilations, Symbols, Monitor, cancellationToken, out TranslationResult Translation, out Message))

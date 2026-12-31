@@ -66,6 +66,41 @@ internal class VerifierTest
     }
 
     [Test]
+    public void TestLoopTerminationError()
+    {
+        const string Source = """
+            namespace My;
+
+            public static class Merger
+            {
+                /// <summary>Counts the items.</summary>
+                public static int Count(int first, int second)
+                {
+                    int i = 0;
+                    int j = 0;
+
+                    while (i < first || j < second)
+                    {
+                        if (i < first)
+                            i++;
+                        else
+                            j++;
+                    }
+
+                    return 0;
+                }
+            }
+            """;
+
+        VerificationResult Result = CreateVerifier().Verify(Sample.CompilationId, Sample.CreateCodeBase(Source), Sample.NoHeartbeat, CancellationToken.None);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Result.Status, Is.EqualTo(VerificationStatus.VerificationErrors), Result.Message);
+        Assert.That(Result.Diagnostics.Select(diagnostic => diagnostic.Message), Is.EqualTo([ErrorMapper.LoopTerminationMessage]));
+        Assert.That(Result.Diagnostics.Select(diagnostic => diagnostic.Location.LineSpan.Start.Line), Is.EqualTo([10]));
+    }
+
+    [Test]
     public void TestExtensionBlocks()
     {
         const string FailingPostcondition = "result &gt; value";
