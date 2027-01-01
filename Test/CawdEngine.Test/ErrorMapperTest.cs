@@ -116,6 +116,17 @@ internal class ErrorMapperTest
         Assert.That(ErrorMapper.IsLimitExceeded("The solver timed out after 1 seconds"), Is.False);
     }
 
+    [TestCase("cannot prove termination; try supplying a decreases clause for the loop", "cannot prove that the loop ends; try adding a call to Loop.Decreases at the start of its body, with a value that decreases at each iteration")]
+    [TestCase("cannot prove termination; try supplying a decreases clause", "cannot prove termination; try supplying a decreases clause")]
+    public void TestLoopTerminationMessage(string message, string expectedMessage)
+    {
+        VerificationDiagnostic Mapped = CreateMapper().MapDiagnostic(new DafnyDiagnostic(1, "Verifier", message, DafnyLocation.Empty, []));
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Mapped.Id, Is.EqualTo(ErrorMapper.VerificationErrorId));
+        Assert.That(Mapped.Message, Is.EqualTo(expectedMessage));
+    }
+
     [Test]
     public void TestIdentifiers()
     {

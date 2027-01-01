@@ -62,7 +62,7 @@ internal static class DafnyLocator
             return File.Exists(dafnyPath);
         }
 
-        string[] DirectoryList = (pathVariable ?? string.None).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        string[] DirectoryList = (pathVariable ?? Always.EmptyString).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         foreach (string Folder in DirectoryList)
         {

@@ -246,7 +246,7 @@ Note: these properties were observed in the output of Dafny 4.11, which doesn't 
 Each error diagnostic of Dafny is converted to a `VerificationDiagnostic`:
 + `Id`: `CAWD9001` for a verification error, and `CAWD9002` for an assertion batch whose verification exceeded the time limit or the resource limit.
 + `Severity`: `Error`.
-+ `Message`: the message of Dafny, with its identifiers mapped (see [Identifiers](#identifiers)).
++ `Message`: the message of Dafny, with its identifiers mapped (see [Identifiers](#identifiers)). The message `cannot prove termination; try supplying a decreases clause for the loop` is replaced by `cannot prove that the loop ends; try adding a call to Loop.Decreases at the start of its body, with a value that decreases at each iteration`, since C# has no `decreases` clause.
 + `Location`: the location of Dafny, mapped as specified in [Dafny Locations](#dafny-locations).
 + `RelatedLocations`: one `RelatedLocation` for each element of `relatedInformation`, with its message and location mapped in the same way.
 
@@ -267,7 +267,7 @@ If the result has no C# counterpart but one of the related locations has one, th
 
 The Dafny identifiers in a message are replaced by their C# names: each sequence of letters, digits and underscores that is a key of `IdentifiersHashTable` is replaced by the `Source` of its `CSharpIdentifier`. Other text is not changed.
 
-Note: the wording of the messages of Dafny, such as `a postcondition could not be proved on this return path`, is kept in this version. A future version can replace the most frequent messages with wording closer to C#.
+Note: the wording of the messages of Dafny, such as `a postcondition could not be proved on this return path`, is kept in this version, except for the end of a loop. A future version can replace the most frequent messages with wording closer to C#.
 
 ### Locations
 

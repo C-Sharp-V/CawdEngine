@@ -28,6 +28,11 @@ internal sealed partial class ErrorMapper(TranslationResult translation, Immutab
     public const string LimitExceededId = "CAWD9002";
 
     /// <summary>
+    /// The message that replaces the one of Dafny when the end of a loop cannot be proved.
+    /// </summary>
+    public const string LoopTerminationMessage = "cannot prove that the loop ends; try adding a call to Loop.Decreases at the start of its body, with a value that decreases at each iteration";
+
+    /// <summary>
     /// Converts the errors of Dafny, ignoring the other diagnostics, removing the duplicates, and sorting them by location.
     /// </summary>
     /// <param name="diagnostics">The diagnostics of Dafny.</param>
@@ -65,7 +70,7 @@ internal sealed partial class ErrorMapper(TranslationResult translation, Immutab
         {
             Id = IsLimitExceeded(diagnostic.Message) ? LimitExceededId : VerificationErrorId,
             Severity = DiagnosticSeverity.Error,
-            Message = MapIdentifiers(diagnostic.Message),
+            Message = diagnostic.Message == DafnyLoopTerminationMessage ? LoopTerminationMessage : MapIdentifiers(diagnostic.Message),
             Location = MapLocation(diagnostic.Location),
             RelatedLocations = [
                 .. diagnostic.RelatedInformation.Select(related => new RelatedLocation
@@ -251,6 +256,8 @@ internal sealed partial class ErrorMapper(TranslationResult translation, Immutab
 
         return Table;
     }
+
+    private const string DafnyLoopTerminationMessage = "cannot prove termination; try supplying a decreases clause for the loop";
 
     [GeneratedRegex("[A-Za-z0-9_]+", RegexOptions.CultureInvariant)]
     private static partial Regex IdentifierRegex();

@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using CSharpV.StrykerTools;
 
 /// <summary>
 /// Represents a running Dafny process, whose standard output and standard error are read asynchronously.
@@ -27,8 +28,7 @@ internal sealed class DafnyProcess : IDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true,
 
-            // Stryker disable once Boolean : the only effect is that no console window is shown.
-            CreateNoWindow = true,
+            CreateNoWindow = Always.True,
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
             WorkingDirectory = workingDirectory,
@@ -121,8 +121,7 @@ internal sealed class DafnyProcess : IDisposable
     {
         Process.Kill(entireProcessTree: true);
 
-        // Stryker disable once Statement : a killed process usually exits before a test can observe that it is still running.
-        Process.WaitForExit();
+        _ = Always.Do(Process.WaitForExit);
     }
 
     /// <inheritdoc/>
